@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>برمج بسهولة - IDE عربي</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.4.12/ace.js"></script>
+  <script src="https://unpkg.com/typescript@latest/lib/typescript.js"></script>
+  <style>
+    body{font-family:'Noto Sans Arabic',sans-serif;background:linear-gradient(135deg,#6b21a8,#db2777,#2563eb);min-height:100vh;display:flex;flex-direction:column;align-items:center;margin:0;overflow-y:auto;padding:24px}.editor-container{animation:fadeIn .7s ease-in-out;max-width:960px;width:95%;background:rgba(255,255,255,.95);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:32px;margin-bottom:24px;z-index:10;backdrop-filter:blur(8px)}@keyframes fadeIn{from{transform:translateY(-30px);opacity:0}to{transform:translateY(0);opacity:1}}.output-box,.error-box{transition:transform .3s ease;border-radius:12px;padding:20px;max-width:960px;width:95%;margin-bottom:16px}.output-box{background:#ecfdf5;border:2px solid #10b981}.output-box:hover,.error-box:hover{transform:translateY(-4px);box-shadow:0 6px 20px rgba(0,0,0,.15)}#codeEditor{direction:ltr;height:450px;width:100%;border-radius:12px;border:1px solid #4b5563;background:#1e293b;color:#fff;transition:border-color .3s ease}#codeEditor:hover{border-color:#8b5cf6}#output{font-family:'Courier New',monospace;font-size:15px;padding:12px;border-radius:8px;background:#f8fafc;box-shadow:inset 0 2px 6px rgba(0,0,0,.1);min-height:200px}#output iframe{width:100%;height:85vh;border:none;border-radius:8px;background:#fff;will-change:transform}#output div,#output p,#output span{color:#7c3aed !important}#output style+div{background:#ede9fe;padding:10px;border-radius:8px;border:1px solid #8b5cf6}.error-box{background:#fef2f2;border:2px solid #ef4444}#errors{color:#dc2626;font-family:'Courier New',monospace;font-size:15px;line-height:1.6}#errors ul{list-style-type:disc;padding-right:20px;margin:0}.button{position:relative;padding:14px 28px;border:none;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;transition:transform .3s ease;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;text-transform:uppercase;letter-spacing:1.2px;background:linear-gradient(45deg,#3b82f6,#60a5fa);color:#fff;box-shadow:0 4px 20px rgba(59,130,246,.5)}.button.run{background:linear-gradient(45deg,#1e40af,#3b82f6)}.button.copy{background:linear-gradient(45deg,#16a34a,#4ade80)}.button.save{background:linear-gradient(45deg,#7c3aed,#d8b4fe)}.button.load{background:linear-gradient(45deg,#db2777,#f472b6)}.button:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,.4);animation:pulse 1.5s infinite}.button:active{transform:scale(.95)}.button .ripple{position:absolute;background:rgba(255,255,255,.7);border-radius:50%;transform:scale(0);animation:ripple .8s linear;pointer-events:none}#language{padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:700;background:linear-gradient(45deg,#ec4899,#f472b6);color:#fff;width:100%;cursor:pointer;transition:transform .3s ease;box-shadow:0 4px 20px rgba(236,72,153,.5);appearance:none;-webkit-appearance:none;-moz-appearance:none}#language:hover,#language:focus{transform:scale(1.05);box-shadow:0 8px 30px rgba(236,72,153,.8);animation:neonGlow 1.5s infinite}#language option{background:#1e293b;color:#fff;font-size:16px}@keyframes neonGlow{0%{box-shadow:0 4px 20px rgba(236,72,153,.5)}50%{box-shadow:0 4px 35px rgba(236,72,153,.9)}100%{box-shadow:0 4px 20px rgba(236,72,153,.5)}}@keyframes ripple{to{transform:scale(5);opacity:0}}@keyframes pulse{0%{box-shadow:0 4px 20px rgba(59,130,246,.5)}50%{box-shadow:0 4px 35px rgba(59,130,246,.8)}100%{box-shadow:0 4px 20px rgba(59,130,246,.5)}}.notification{position:fixed;top:24px;left:50%;transform:translateX(-50%) translateY(-20px);background:linear-gradient(45deg,#22c55e,#4ade80);color:#fff;padding:14px 28px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transition:all .5s ease;z-index:1000}.notification.show{opacity:1;transform:translateX(-50%) translateY(0)}.notification.error{background:linear-gradient(45deg,#ef4444,#f87171)}
+  </style>
+</head>
+<body>
+  <div class="editor-container">
+    <h1 class="text-3xl font-bold text-center text-purple-700 mb-6">برمج بسهولة - بيئة تطوير عربية</h1>
+    <div class="mb-6">
+      <label for="language" class="block text-lg font-medium text-gray-800 mb-2">اختر اللغة البرمجية:</label>
+      <select id="language" class="mt-1">
+        <option value="html">HTML</option>
+        <option value="css">CSS</option>
+        <option value="javascript">JavaScript</option>
+        <option value="typescript">TypeScript</option>
+        <option value="vb">Visual Basic</option>
+        <option value="rust">Rust</option>
+        <option value="cpp">C++</option>
+        <option value="java">Java</option>
+        <option value="csharp">C#</option>
+        <option value="dart">Dart</option>
+        <option value="go">Go</option>
+        <option value="swift">Swift</option>
+        <option value="kotlin">Kotlin</option>
+        <option value="scala">Scala</option>
+      </select>
+    </div>
+    <div class="mb-6">
+      <label class="block text-lg font-medium text-gray-800 mb-2">اكتب الكود هنا:</label>
+      <div id="codeEditor"></div>
+    </div>
+    <div class="flex space-x-4 space-x-reverse mb-6">
+      <button id="runButton" class="button run">Run</button>
+      <button id="copyButton" class="button copy">نسخ الكود</button>
+      <button id="saveButton" class="button save">حفظ المشروع</button>
+      <button id="loadButton" class="button load">تحميل المشروع</button>
+    </div>
+  </div>
+  <div class="output-box">
+    <h2 class="text-lg font-medium text-gray-800">النتيجة:</h2>
+    <div id="output" class="mt-2"></div>
+  </div>
+  <div class="error-box">
+    <h2 class="text-lg font-medium text-red-700">الأخطاء:</h2>
+    <div id="errors" class="mt-2"></div>
+  </div>
+  <div id="notification" class="notification"></div>
+
+  <script>
+    const editor = ace.edit("codeEditor");
+    editor.setTheme("ace/theme/monokai");
+    editor.session.setMode("ace/mode/html");
+    editor.setOptions({ fontSize: "15px" });
+
+    const validationCache = new Map();
+    let lastLanguageChange = 0;
+    const debounceDelay = 300;
+
+    function debounce(func, delay) {
+      let timeout;
+      return function (...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), delay);
+      };
+    }
+
+    function detectLanguage(code) {
+      if (code.includes("<html") || code.includes("<!DOCTYPE")) return "html";
+      if (code.includes("<style") || code.match(/^\s*[\.#\w][^{]*{/)) return "css";
+      if (code.match(/function\s+\w+\s*\(/) || code.includes("var ") || code.includes("let ") || code.includes("const ")) return "javascript";
+      if (code.match(/function\s+\w+\s*\([^)]*\)\s*:/) || code.includes("interface ") || code.includes("type ")) return "typescript";
+      return document.getElementById("language").value;
+    }
+
+    function loadLastProject() {
+      try {
+        const savedCode = localStorage.getItem("project_code");
+        const savedLanguage = localStorage.getItem("project_language");
+        if (savedCode && savedLanguage) {
+          editor.setValue(savedCode, -1);
+          document.getElementById("language").value = savedLanguage;
+          const modes = {
+            html: "ace/mode/html",
+            css: "ace/mode/css",
+            javascript: "ace/mode/javascript",
+            typescript: "ace/mode/typescript",
+            vb: "ace/mode/vbscript",
+            rust: "ace/mode/rust",
+            cpp: "ace/mode/c_cpp",
+            java: "ace/mode/java",
+            csharp: "ace/mode/csharp",
+            dart: "ace/mode/dart",
+            go: "ace/mode/golang",
+            swift: "ace/mode/swift",
+            kotlin: "ace/mode/kotlin",
+            scala: "ace/mode/scala"
+          };
+          editor.session.setMode(modes[savedLanguage] || "ace/mode/html");
+          showNotification("تم تحميل آخر مشروع بنجاح!");
+        }
+      } catch (err) {
+        showNotification("فشل تحميل المشروع! حاول مرة أخرى.", "error");
+      }
+    }
+    requestAnimationFrame(loadLastProject);
+
+    document.getElementById("language").addEventListener("change", debounce((e) => {
+      const now = performance.now();
+      if (now - lastLanguageChange < debounceDelay) return;
+      lastLanguageChange = now;
+
+      const modes = {
+        html: "ace/mode/html",
+        css: "ace/mode/css",
+        javascript: "ace/mode/javascript",
+        typescript: "ace/mode/typescript",
+        vb: "ace/mode/vbscript",
+        rust: "ace/mode/rust",
+        cpp: "ace/mode/c_cpp",
+        java: "ace/mode/java",
+        csharp: "ace/mode/csharp",
+        dart: "ace/mode/dart",
+        go: "ace/mode/golang",
+        swift: "ace/mode/swift",
+        kotlin: "ace/mode/kotlin",
+        scala: "ace/mode/scala"
+      };
+      const mode = modes[e.target.value];
+      if (mode) {
+        editor.session.setMode(mode);
+      }
+    }, debounceDelay));
+
+    document.getElementById("runButton").addEventListener("click", (e) => {
+      const runButton = e.target;
+      const code = editor.getValue();
+      let language = document.getElementById("language").value;
+      const outputDiv = document.getElementById("output");
+      const errorDiv = document.getElementById("errors");
+      outputDiv.innerHTML = "";
+      errorDiv.innerHTML = "";
+
+      requestAnimationFrame(() => {
+        const ripple = document.createElement("span");
+        ripple.classList.add("ripple");
+        const rect = runButton.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        runButton.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 800);
+      });
+
+      try {
+        // Auto-detect language
+        language = detectLanguage(code);
+
+        if (language === "html") {
+          const iframe = document.createElement("iframe");
+          iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-storage-access-by-user-activation");
+          outputDiv.appendChild(iframe);
+          const doc = iframe.contentDocument || iframe.contentWindow.document;
+          doc.open();
+          doc.write(code);
+          doc.close();
+        } else if (language === "css") {
+          outputDiv.innerHTML = `<style>${code}</style><div>عنصر تجريبي لعرض التنسيق</div>`;
+        } else if (language === "javascript") {
+          const wrappedCode = `(function() { ${code} })();`;
+          const result = eval(wrappedCode);
+          outputDiv.innerHTML = result !== undefined ? String(result) : "تم التنفيذ بنجاح!";
+        } else if (language === "typescript") {
+          const transpiledCode = ts.transpile(code, { module: ts.ModuleKind.CommonJS });
+          const wrappedCode = `(function() { ${transpiledCode} })();`;
+          const result = eval(wrappedCode);
+          outputDiv.innerHTML = result !== undefined ? String(result) : "تم التنفيذ بنجاح!";
+        } else {
+          errorDiv.innerHTML = `
+            <ul>
+              <li>تشغيل هذه اللغة (${language}) غير مدعوم في المتصفح.</li>
+              <li>يرجى نسخ الكود وتشغيله في بيئة مناسبة مثل:</li>
+              <li>
+                <ul>
+                  ${language === "vb" ? '<li>Visual Studio: <a href="https://visualstudio.microsoft.com/" target="_blank">تحميل</a></li>' : ''}
+                  ${language === "rust" ? '<li>Rust Playground: <a href="https://play.rust-lang.org/" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "cpp" ? '<li>OnlineGDB: <a href="https://www.onlinegdb.com/online_c++_compiler" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "java" ? '<li>JDoodle: <a href="https://www.jdoodle.com/online-java-compiler" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "csharp" ? '<li>.NET Fiddle: <a href="https://dotnetfiddle.net/" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "dart" ? '<li>DartPad: <a href="https://dartpad.dev/" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "go" ? '<li>Go Playground: <a href="https://go.dev/play/" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "swift" ? '<li>Xcode أو Swift Playgrounds: <a href="https://developer.apple.com/xcode/" target="_blank">تحميل</a></li>' : ''}
+                  ${language === "kotlin" ? '<li>Kotlin Playground: <a href="https://play.kotlinlang.org/" target="_blank">زيارة</a></li>' : ''}
+                  ${language === "scala" ? '<li>Scastie: <a href="https://scastie.scala-lang.org/" target="_blank">زيارة</a></li>' : ''}
+                </ul>
+              </li>
+            </ul>`;
+          validateSyntax(language, code);
+        }
+      } catch (error) {
+        errorDiv.innerHTML = `
+          <ul>
+            <li>حدث خطأ أثناء تنفيذ الكود: ${error.message.replace(/\n/g, '<br>')}</li>
+            <li>اقتراحات للإصلاح:</li>
+            <li>
+              <ul>
+                <li>تأكد من صحة الكود حسب قواعد ${language}.</li>
+                <li>تحقق من وجود أي أخطاء إملائية أو تنسيقية.</li>
+                ${language === "javascript" || language === "typescript" ? '<li>افتح وحدة تحكم المتصفح (F12) لمزيد من التفاصيل.</li>' : ''}
+                ${language === "html" ? '<li>تأكد أن الكود يحتوي على هيكل HTML صالح مع وسم <html> و<script> صحيح.</li>' : ''}
+              </ul>
+            </li>
+          </ul>`;
+      }
+    });
+
+    document.getElementById("copyButton").addEventListener("click", (e) => {
+      const button = e.target;
+      const code = editor.getValue();
+      navigator.clipboard.writeText(code).then(() => {
+        showNotification("تم نسخ الكود بنجاح!");
+      }).catch(() => {
+        showNotification("فشل نسخ الكود! حاول مرة أخرى.", "error");
+      });
+      requestAnimationFrame(() => {
+        const ripple = document.createElement("span");
+        ripple.classList.add("ripple");
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        button.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 800);
+      });
+    });
+
+    document.getElementById("saveButton").addEventListener("click", (e) => {
+      const button = e.target;
+      const code = editor.getValue();
+      const language = detectLanguage(code);
+      if (!code.trim()) {
+        showNotification("لا يمكن حفظ مشروع فارغ!", "error");
+        return;
+      }
+      try {
+        localStorage.setItem("project_code", code);
+        localStorage.setItem("project_language", language);
+        showNotification("تم حفظ المشروع بنجاح!");
+      } catch (err) {
+        showNotification("فشل حفظ المشروع! تحقق من إعدادات التخزين.", "error");
+      }
+      requestAnimationFrame(() => {
+        const ripple = document.createElement("span");
+        ripple.classList.add("ripple");
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        button.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 800);
+      });
+    });
+
+    document.getElementById("loadButton").addEventListener("click", (e) => {
+      const button = e.target;
+      try {
+        const savedCode = localStorage.getItem("project_code");
+        const savedLanguage = localStorage.getItem("project_language");
+        if (savedCode && savedLanguage) {
+          editor.setValue(savedCode, -1);
+          document.getElementById("language").value = savedLanguage;
+          const modes = {
+            html: "ace/mode/html",
+            css: "ace/mode/css",
+            javascript: "ace/mode/javascript",
+            typescript: "ace/mode/typescript",
+            vb: "ace/mode/vbscript",
+            rust: "ace/mode/rust",
+            cpp: "ace/mode/c_cpp",
+            java: "ace/mode/java",
+            csharp: "ace/mode/csharp",
+            dart: "ace/mode/dart",
+            go: "ace/mode/golang",
+            swift: "ace/mode/swift",
+            kotlin: "ace/mode/kotlin",
+            scala: "ace/mode/scala"
+          };
+          editor.session.setMode(modes[savedLanguage] || "ace/mode/html");
+          showNotification("تم تحميل المشروع بنجاح!");
+        } else {
+          showNotification("لا يوجد مشروع محفوظ!", "error");
+        }
+      } catch (err) {
+        showNotification("فشل تحميل المشروع! حاول مرة أخرى.", "error");
+      }
+      requestAnimationFrame(() => {
+        const ripple = document.createElement("span");
+        ripple.classList.add("ripple");
+        const rect = button.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        ripple.style.width = ripple.style.height = `${size}px`;
+        ripple.style.left = `${e.clientX - rect.left - size / 2}px`;
+        ripple.style.top = `${e.clientY - rect.top - size / 2}px`;
+        button.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 800);
+      });
+    });
+
+    function showNotification(message, type = "success") {
+      requestAnimationFrame(() => {
+        const notification = document.getElementById("notification");
+        notification.textContent = message;
+        notification.className = `notification ${type}`;
+        notification.classList.add("show");
+        setTimeout(() => notification.classList.remove("show"), 3000);
+      });
+    }
+
+    function validateSyntax(language, code) {
+      const cacheKey = `${language}:${code}`;
+      if (validationCache.has(cacheKey)) {
+        document.getElementById("errors").innerHTML = validationCache.get(cacheKey);
+        return;
+      }
+
+      const errorDiv = document.getElementById("errors");
+      let errors = [];
+
+      if (!code.trim()) {
+        errors.push("الكود فارغ. يرجى كتابة كود صالح.");
+      }
+
+      if (language === "typescript") {
+        if (!code.match(/function\s+\w+\s*\(.*\)|class\s+\w+/i)) {
+          errors.push("يجب أن يحتوي الكود على تعريف دالة أو كلاس صالح. مثال: <code>function myFunc() {}</code> أو <code>class MyClass {}</code>.");
+        }
+      } else if (language === "dart") {
+        if (!code.includes("main()")) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>main()</code>. مثال: <code>void main() { print('Hello'); }</code>.");
+        }
+      } else if (language === "csharp") {
+        if (!code.match(/namespace\s+\w+/i)) {
+          errors.push("يجب أن يحتوي الكود على تعريف <code>namespace</code>. مثال: <code>namespace MyApp;</code>.");
+        }
+        if (!code.match(/static\s+void\s+Main\b/i)) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>Main</code>. مثال: <code>static void Main() {}</code>.");
+        }
+      } else if (language === "go") {
+        if (!code.includes("package main")) {
+          errors.push("يجب أن يحتوي الكود على <code>package main</code>. مثال: <code>package main</code>.");
+        }
+        if (!code.includes("func main()")) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>func main()</code>. مثال: <code>func main() { fmt.Println('Hello') }</code>.");
+        }
+      } else if (language === "vb") {
+        if (!code.match(/Sub\s+Main\b/i)) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>Sub Main</code>. مثال: <code>Sub Main()</code>.");
+        }
+        if (!code.match(/End\s+Sub/i)) {
+          errors.push("يجب أن يحتوي الكود على <code>End Sub</code>. مثال: <code>End Sub</code>.");
+        }
+      } else if (language === "rust") {
+        if (!code.includes("fn main")) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>fn main</code>. مثال: <code>fn main() { println!('Hello'); }</code>.");
+        }
+        if (!code.match(/;[\s]*$/m)) {
+          errors.push("الكود ينقصه فواصل منقوطة (;). تأكد من وضع <code>;</code> في نهاية العبارات.");
+        }
+      } else if (language === "cpp") {
+        if (!code.match(/;[\s]*$/m)) {
+          errors.push("الكود ينقصه فواصل منقوطة (;). تأكد من وضع <code>;</code> في نهاية العبارات.");
+        }
+        if (!code.includes("int main")) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>int main</code>. مثال: <code>int main() { return 0; }</code>.");
+        }
+      } else if (language === "java") {
+        if (!code.match(/public\s+class\s+\w+/)) {
+          errors.push("يجب أن يحتوي الكود على تعريف كلاس. مثال: <code>public class MyClass {}</code>.");
+        }
+        if (!code.includes("public static void main")) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>main</code>. مثال: <code>public static void main(String[] args) {}</code>.");
+        }
+      } else if (language === "swift") {
+        if (!code.match(/func\s+\w+\s*\(.*\)/i)) {
+          errors.push("يجب أن يحتوي الكود على تعريف دالة صالح. مثال: <code>func main() { print('Hello') }</code>.");
+        }
+      } else if (language === "kotlin") {
+        if (!code.match(/fun\s+main\s*\(/i)) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>fun main()</code>. مثال: <code>fun main() { println('Hello') }</code>.");
+        }
+      } else if (language === "scala") {
+        if (!code.match(/object\s+\w+\s*\{/i)) {
+          errors.push("يجب أن يحتوي الكود على تعريف <code>object</code>. مثال: <code>object Main {}</code>.");
+        }
+        if (!code.match(/def\s+main\s*\(/i)) {
+          errors.push("يجب أن يحتوي الكود على دالة <code>def main</code>. مثال: <code>def main(args: Array[String]): Unit = { println('Hello') }</code>.");
+        }
+      }
+
+      if (errors.length > 0) {
+        const errorHtml = `
+          <ul>
+            ${errors.map(error => `<li>${error}</li>`).join('')}
+            <li>اقتراحات عامة:</li>
+            <li>
+              <ul>
+                <li>تأكد من صحة التنسيق والقواعد النحوية للغة.</li>
+                <li>استخدم بيئة خارجية للتحقق من الكود: <a href="https://scastie.scala-lang.org/" target="_blank">Scastie (Scala)</a>, <a href="https://play.kotlinlang.org/" target="_blank">Kotlin Playground</a>, أو غيرها.</li>
+              </ul>
+            </li>
+          </ul>`;
+        errorDiv.innerHTML = errorHtml;
+        validationCache.set(cacheKey, errorHtml);
+      }
+    }
+  </script>
+</body>
+</html>
